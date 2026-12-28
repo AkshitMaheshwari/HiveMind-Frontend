@@ -11,8 +11,8 @@ export const getApiUrl = (path: string): string => {
   return `${BACKEND_URL}${cleanPath}`;
 };
 
-export const getWebSocketUrl = (taskId: string, token?: string): string => {
+/** The access token is sent as the first message, never in the URL, which servers log. */
+export const getWebSocketUrl = (taskId: string): string => {
   const wsBase = BACKEND_URL.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
-  const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
-  return `${wsBase}/ws/${taskId}${tokenParam}`;
+  return `${wsBase}/ws/${taskId}`;
 };

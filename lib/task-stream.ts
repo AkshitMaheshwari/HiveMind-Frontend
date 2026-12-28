@@ -106,13 +106,16 @@ export function watchTask(
   };
   const connect = () => {
     if (disposed || finished) return;
-    const url = new URL(getWebSocketUrl(taskId, token));
-    url.searchParams.set('after', String(sequence));
-    socket = new WebSocket(url);
-    socket.onopen = () => { reconnectDelay = 1000; lastContact = Date.now(); };
+    const current = new WebSocket(getWebSocketUrl(taskId));
+    socket = current;
+    current.onopen = () => {
+      lastContact = Date.now();
+      current.send(JSON.stringify({ type: 'auth', token, after: sequence }));
+    };
     socket.onmessage = (message) => {
       if (disposed || finished) return;
       lastContact = Date.now();
+      reconnectDelay = 1000; // Only a delivered message proves that sign-in succeeded.
       let event: TaskEvent;
       try { event = JSON.parse(message.data); } catch { return; }
       if (event.event === 'pong') return;
